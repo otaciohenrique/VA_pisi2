@@ -57,3 +57,11 @@ Resultado: O usuário só visualiza no painel do cardápio os drinks que realmen
 
 ## release 2.1
 - **POO:** Inclusão da classe "Usuário".
+
+## release 3.0
+- **POO:** Transição total do código para utilizar Programação Orientada a Objeto.
+- **Inclusão de Vendas:** Quando um usuário solicita a saída de um drink ele deve realizar uma validação do inventário.
+- **Lista de Compras:** Listagem de itens esgotados implementando uma métrica de priorização baseada no impacto no Estoque.
+- **Auditoria:** As ações de adicionar, editar e alteração de status de ingredientes são registradas e são imutáveis.
+- **Histórico de Vendas:** Registra drink, data, hora da venda e usuário que fez aquela venda.
+- **Ranking:** Faz um ranking do drinks mais vendidos.
