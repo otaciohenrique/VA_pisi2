@@ -1,183 +1,212 @@
-from sistema.utils import limpar_texto
-from sistema.estoque import ingredientes
+from sistema.utils import Utils
 from rich.console import Console
+from rich.table import Table
+from rich import box
 from rich.panel import Panel
+from datetime import datetime
 import os
 
+class Drink:
+    def __init__(self, nome, ingredientes):
+        self.nome = nome
+        self.ingredientes = ingredientes 
 
-console = Console()
+class GerenciadorCardapio:
+    def __init__(self, gerenciador_estoque):
+        self.console = Console()
+        self.estoque = gerenciador_estoque
+        self.historico_vendas = [] 
+        self.drinks = [
+            Drink("Mojito", ["Rum", "Hortelã", "Açúcar", "Suco de Limão", "Água com gás"]),
+            Drink("Caipirinha", ["Cachaça", "Limão", "Açúcar", "Gelo"]),
+            Drink("Gin Tônica", ["Gin", "Água Tônica", "Limão", "Gelo"]),
+            Drink("Negroni", ["Gin", "Campari", "Vermute Tinto", "Gelo"]),
+            Drink("Margarita", ["Tequila", "Licor de Laranja", "Suco de Limão", "Sal", "Gelo"]),
+            Drink("Moscow Mule", ["Vodka", "Cerveja ou Refrigerante de Gengibre", "Suco de Limão", "Xarope de Açúcar", "Gelo"]),
+            Drink("Aperol Spritz", ["Aperol", "Espumante Prosecco", "Água com gás", "Fatia de Laranja", "Gelo"]),
+            Drink("Piña Colada", ["Rum Branco", "Leite de Coco", "Suco de Abacaxi", "Gelo"]),
+            Drink("Dry Martini", ["Gin", "Vermute Seco", "Azeitona", "Gelo"])
+        ]
 
-
-cardapio = [
-    {"nome": "Mojito", "ingredientes": ["Rum", "Hortelã", "Açúcar", "Suco de Limão", "Água com gás"]},
-    {"nome": "Caipirinha", "ingredientes": ["Cachaça", "Limão", "Açúcar", "Gelo"]},
-    {"nome": "Gin Tônica", "ingredientes": ["Gin", "Água Tônica", "Limão", "Gelo"]},
-    {"nome": "Negroni", "ingredientes": ["Gin", "Campari", "Vermute Tinto", "Gelo"]},
-    {"nome": "Margarita", "ingredientes": ["Tequila", "Licor de Laranja", "Suco de Limão", "Sal", "Gelo"]},
-    {"nome": "Moscow Mule", "ingredientes": ["Vodka", "Cerveja ou Refrigerante de Gengibre", "Suco de Limão", "Xarope de Açúcar", "Gelo"]},
-    {"nome": "Aperol Spritz", "ingredientes": ["Aperol", "Espumante Prosecco", "Água com gás", "Fatia de Laranja", "Gelo"]},
-    {"nome": "Piña Colada", "ingredientes": ["Rum Branco", "Leite de Coco", "Suco de Abacaxi", "Gelo"]},
-    {"nome": "Dry Martini", "ingredientes": ["Gin", "Vermute Seco", "Azeitona", "Gelo"]}
-]
-
-
-def exibir_lista(lista_drinks, titulo="Todos os Drinks"):
-    os.system('cls')
-    console.print(f"\n--- {titulo.upper()} ---", style="bold yellow")
-    if len(lista_drinks) == 0:
-        print("Nenhum drink encontrado.")
-    else:
-        lista_ordenada = sorted(lista_drinks, key=lambda d: d["nome"])
-
-        for i, drink in enumerate(lista_ordenada, 1):
-            ingredientes_texto = ", ".join(drink["ingredientes"])
-            print(f"{i}. {drink['nome']}")
-            print(f"   Ingredientes: {ingredientes_texto}")
-    print("-" * 30)
-
-def buscar_drink(termo, lista_cardapio):
-    os.system('cls')
-    resultados = []
-    termo_limpo = limpar_texto(termo)
-    
-    for drink in lista_cardapio:
-        nome_limpo = limpar_texto(drink["nome"])
-        
-        if termo_limpo in nome_limpo:
-            resultados.append(drink)
-            continue 
-        
-        for ingrediente in drink["ingredientes"]:
-            ingrediente_limpo = limpar_texto(ingrediente)
-            if termo_limpo in ingrediente_limpo:
-                resultados.append(drink)
-                break 
-                
-    exibir_lista(resultados, f"Resultados para '{termo}'")
-
-def adicionar_drink(lista_cardapio):
-    print("\n--- Adicionar Novo Drink ---")
-    nome = input("Nome do drink: ").strip()
-    ingredientes_texto = input("Ingredientes: ").strip()
-            
-    if nome == "" or ingredientes_texto == "":
-        print("⚠️ Erro: Nome e ingredientes não podem ficar em branco.")
-    else:
-        lista_ingredientes = [ingrediente.strip() for ingrediente in ingredientes_texto.split(",")]
-        novo_drink = {"nome": nome, "ingredientes": lista_ingredientes}
-        lista_cardapio.append(novo_drink)
-        print(f"✅ Drink '{nome}' adicionado com sucesso!")   
-
-
-def editar_drink(lista_cardapio):
-    print("\n--- Editar Drink ---")
-    exibir_lista(lista_cardapio, "Drinks Disponíveis")
-    nome_editar = input("\nDigite o NOME EXATO do drink que deseja editar:").strip()
-
-    drink_encontrado = False
-    for drink in lista_cardapio:
-        if limpar_texto(drink["nome"]) == limpar_texto(nome_editar):
-            drink_encontrado = True
-            print(f"\nEditando: {drink['nome']} ")
-
-            novo_nome = input(f"Novo nome: ").strip()
-            if novo_nome != "":
-                drink["nome"] = novo_nome
-
-            ingredientes_atuais = ", ".join(drink["ingredientes"])
-            print(f"Ingredientes: {ingredientes_atuais}")
-            novos_ingredientes = input("Novos ingredientes separados por vírgula: ").strip()
-                    
-            if novos_ingredientes != "":            
-                lista_ingredientes = [i.strip() for i in novos_ingredientes.split(",")]
-                drink["ingredientes"] = lista_ingredientes
-                        
-            print(f"✅ Drink '{drink['nome']}' atualizado com sucesso!")
-            break 
-            
-    if not drink_encontrado:
-            print(f"⚠️ Erro '{nome_editar}' não encontrado no cardápio.")
-
-
-def deletar_drink(lista_cardapio):
-    print("\n--- Deletar Drink ---")
-    exibir_lista(lista_cardapio, "Drinks Disponíveis")
-    nome_deletar = input("\nDigite o NOME EXATO do drink que deseja deletar: ").strip()
-                 
-    drink_encontrado = False
-    for drink in lista_cardapio:
-        if limpar_texto(drink["nome"]) == limpar_texto(nome_deletar):
-            lista_cardapio.remove(drink)
-            print(f"🗑 Drink '{drink['nome']}' deletado com sucesso!")
-            drink_encontrado = True
-            break 
-                 
-    if not drink_encontrado:
-        print(f"⚠️ Erro: Drink '{nome_deletar}' não encontrado no cardápio.")
-
-
-def mostrar_cardapio():
-    os.system('cls')
-    estoque_disponivel = [
-        limpar_texto(item["nome"]) for item in ingredientes if item["disponivel"]
-    ]
-
-    os.system('cls')
-    painel = Panel("[bold blue] CARDÁPIO [/]", border_style="blue", expand=False)
-    console.print(painel)
-
-    nenhum_drink_disponivel = True
-
-    for drink in cardapio:
-        pode_fazer = True
-
-        for ingrediente in drink["ingredientes"]:
-            if limpar_texto(ingrediente) not in estoque_disponivel:
-                pode_fazer = False
-                break
-
-        if pode_fazer:
-            nenhum_drink_disponivel = False
-            lista_ingredientes = ", ".join(drink["ingredientes"])
-            console.print(f"[bold cyan]{drink['nome']}[/bold cyan]: [white]{lista_ingredientes}[/white]")
-
-    if nenhum_drink_disponivel:
-        console.print("[bold red]Não há ingredientes suficientes para nenhum drink no momento.[/bold red]")
-        
-    print()
-
-def opcoes_drink():
-    
-    while True:
-        os.system('cls')
-    
-        exibir_lista(cardapio)
-                
-        print ("1. Adicionar Drink")
-        print ("2. Editar Drink")
-        print ("3. Excluir Drink")
-        print ("4. Voltar")
-    
-        opcao = console.input("\nEscolha uma opção (1-4): ").strip()
-    
-        if opcao == "1":
-            adicionar_drink(cardapio)
-    
-        elif opcao == "2":
-            editar_drink(cardapio)
-
-        elif opcao == "3":
-            deletar_drink(cardapio)
-    
-        elif  opcao == "4":
-            break
-    
+    def exibir_lista(self, lista_drinks, titulo="Todos os Drinks"):
+        os.system('cls' if os.name == 'nt' else 'clear')
+        self.console.print(f"\n--- {titulo.upper()} ---", style="bold yellow")
+        if not lista_drinks:
+            print("Nenhum drink encontrado.")
         else:
-            console.print ("Opção Inválida! Digite um número de 1 a 3")
+            for i, drink in enumerate(sorted(lista_drinks, key=lambda d: d.nome), 1):
+                print(f"{i}. {drink.nome}\n   Ingredientes: {', '.join(drink.ingredientes)}")
+        print("-" * 30)
 
+    def buscar_drink(self, termo):
+        termo_limpo = Utils.limpar_texto(termo)
+        resultados = [d for d in self.drinks if termo_limpo in Utils.limpar_texto(d.nome) or any(termo_limpo in Utils.limpar_texto(i) for i in d.ingredientes)]
+        self.exibir_lista(resultados, f"Resultados para '{termo}'")
 
+    def mostrar_cardapio(self, usuario_logado):
+        while True:
+            os.system('cls' if os.name == 'nt' else 'clear')
+            estoque_disponivel = self.estoque.obter_nomes_disponiveis()
+            self.console.print(Panel("[bold blue] CARDÁPIO [/]", border_style="blue", expand=False))
+            
+            drinks_disponiveis = []
+            
+            for drink in self.drinks:
+                if all(Utils.limpar_texto(ing) in estoque_disponivel for ing in drink.ingredientes):
+                    drinks_disponiveis.append(drink)
+            
+            if not drinks_disponiveis:
+                self.console.print("\n[bold red]Sem ingredientes suficientes no momento para preparar bebidas.[/bold red]")
+            else:
+                for i, drink in enumerate(sorted(drinks_disponiveis, key=lambda d: d.nome), 1):
+                    self.console.print(f"{i}. [bold cyan]{drink.nome}[/bold cyan]: [white]{', '.join(drink.ingredientes)}[/white]")
+                    
+            self.console.print("\n1. Registrar Saída (Vender Drink)")
+            self.console.print("2. Ver Ranking de Vendas")
+            self.console.print("3. Voltar ao Menu Principal")
+            
+            opcao = self.console.input("\nEscolha uma opção (1-3): ").strip()
+            
+            if opcao == "1":
+                if not drinks_disponiveis:
+                    self.console.print("\n[bold red]Não há drinks disponíveis para venda.[/bold red]")
+                    self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+                    continue
+                    
+                nome = self.console.input("\nDigite o nome EXATO do drink para vender (ou 'cancelar'): ").strip()
+                if nome.lower() == 'cancelar':
+                    continue
+                    
+                drink_escolhido = next((d for d in drinks_disponiveis if Utils.limpar_texto(d.nome) == Utils.limpar_texto(nome)), None)
+                
+                if drink_escolhido:
+                    self._efetuar_venda(drink_escolhido, usuario_logado)
+                else:
+                    self.console.print("\n[bold red]⚠️ Drink não encontrado ou indisponível no cardápio atual.[/bold red]")
+                    self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+                    
+            elif opcao == "2":
+                self.exibir_ranking_vendas()
+                
+            elif opcao == "3":
+                break
+            else:
+                self.console.print("\n[bold red]⚠️ Opção inválida.[/bold red]")
+                self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
 
+    def _efetuar_venda(self, drink, usuario_logado):
+        data_hora = datetime.now().strftime("%d/%m/%Y %H:%M")
+        self.historico_vendas.append((data_hora, drink.nome, usuario_logado.nome))
+        self.console.print(f"\n[bold green]✅ Venda de '{drink.nome}' registrada com sucesso![/bold green]")
+        
+        while True:
+            acabou = self.console.input("\nAlgum ingrediente esgotou com esse pedido? (S/N): ").strip().upper()
+            if acabou == 'S':
+                self.console.print(f"\nIngredientes do drink: {', '.join(drink.ingredientes)}")
+                qual = self.console.input("Digite o nome EXATO do ingrediente que esgotou: ").strip()
+                
+                for item in self.estoque.ingredientes:
+                    if Utils.limpar_texto(item.nome) == Utils.limpar_texto(qual):
+                        item.disponivel = False
+                        self.estoque.registrar_auditoria(usuario_logado.nome, "Esgotou pós-venda", item.nome)
+                        self.console.print(f"[bold red]❌ {item.nome} marcado como INDISPONÍVEL.[/bold red]")
+                        break
+                break
+            elif acabou == 'N':
+                break
+        self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
 
+    def exibir_ranking_vendas(self):
+        os.system('cls' if os.name == 'nt' else 'clear')
+        self.console.print("\n[bold yellow]--- RANKING: DRINKS MAIS VENDIDOS ---[/bold yellow]")
+        
+        if not self.historico_vendas:
+            self.console.print("Nenhuma venda registrada ainda.")
+        else:
+            contagem = {}
+            for venda in self.historico_vendas:
+                drink_nome = venda[1]
+                contagem[drink_nome] = contagem.get(drink_nome, 0) + 1
+                
+            ranking = sorted(contagem.items(), key=lambda x: x[1], reverse=True)
+            
+            tabela = Table(box=box.ROUNDED)
+            tabela.add_column("Posição", style="cyan")
+            tabela.add_column("Drink", style="white")
+            tabela.add_column("Vendas", style="green")
+            
+            for idx, (drink, qtd) in enumerate(ranking, 1):
+                tabela.add_row(f"{idx}º", drink, str(qtd))
+                
+            self.console.print(tabela)
+            
+        self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
 
+    def exibir_historico_vendas(self):
+        os.system('cls' if os.name == 'nt' else 'clear')
+        self.console.print("\n[bold yellow]--- HISTÓRICO DE VENDAS ---[/bold yellow]")
+        
+        if not self.historico_vendas:
+            self.console.print("Nenhuma venda registrada ainda.")
+        else:
+            tabela = Table(box=box.ROUNDED)
+            tabela.add_column("Data/Hora", style="cyan")
+            tabela.add_column("Drink", style="white")
+            tabela.add_column("Bartender", style="green")
+            
+            for venda in self.historico_vendas:
+                tabela.add_row(venda[0], venda[1], venda[2])
+                
+            self.console.print(tabela)
+            
+        self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
 
-    
+    def gerenciar(self, usuario_logado):
+        while True:
+            self.exibir_lista(self.drinks)
+            print("1. Adicionar Drink\n2. Editar Drink\n3. Excluir Drink\n4. Voltar")
+            opcao = self.console.input("\nEscolha uma opção (1-4): ").strip()
+            
+            if opcao == "1": self.adicionar_drink(usuario_logado)
+            elif opcao == "2": self.editar_drink(usuario_logado)
+            elif opcao == "3": self.deletar_drink(usuario_logado)
+            elif opcao == "4": break
+
+    def adicionar_drink(self, usuario_logado):
+        nome = input("Nome do drink: ").strip()
+        ing_texto = input("Ingredientes (separados por vírgula): ").strip()
+        if nome and ing_texto:
+            self.drinks.append(Drink(nome, [i.strip() for i in ing_texto.split(",")]))
+            
+            self.estoque.registrar_auditoria(usuario_logado.nome, "Adicionou Drink", nome)
+            print(f"✅ Drink '{nome}' adicionado!")
+        else:
+            print("⚠️ Erro: Dados inválidos.")
+
+    def editar_drink(self, usuario_logado):
+        self.exibir_lista(self.drinks, "Drinks Disponíveis")
+        nome = input("\nNome EXATO do drink a editar: ").strip()
+        drink = next((d for d in self.drinks if Utils.limpar_texto(d.nome) == Utils.limpar_texto(nome)), None)
+        if drink:
+            nome_antigo = drink.nome
+            novo_nome = input(f"Novo nome (Atual: {drink.nome}): ").strip()
+            if novo_nome: drink.nome = novo_nome
+            novos_ingredientes = input("Novos ingredientes separados por vírgula: ").strip()
+            if novos_ingredientes: drink.ingredientes = [i.strip() for i in novos_ingredientes.split(",")]
+            
+            self.estoque.registrar_auditoria(usuario_logado.nome, "Editou Drink", nome_antigo)
+            print(f"✅ Drink '{drink.nome}' atualizado!")
+        else:
+            print("⚠️ Erro: Não encontrado.")
+
+    def deletar_drink(self, usuario_logado):
+        self.exibir_lista(self.drinks, "Drinks Disponíveis")
+        nome = input("\nNome EXATO do drink a deletar: ").strip()
+        drink = next((d for d in self.drinks if Utils.limpar_texto(d.nome) == Utils.limpar_texto(nome)), None)
+        if drink:
+            self.drinks.remove(drink)
+            
+            self.estoque.registrar_auditoria(usuario_logado.nome, "Excluiu Drink", drink.nome)
+            print(f"🗑 Drink '{drink.nome}' deletado!")
+        else:
+            print("⚠️ Erro: Não encontrado.")
