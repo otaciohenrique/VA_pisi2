@@ -5,8 +5,6 @@ from rich.console import Console
 from datetime import datetime
 from sistema.utils import Utils
 
-console=Console()
-
 class Drink:
 
     def __init__(self, nome, ingredientes):
@@ -34,7 +32,8 @@ class GerenciadorCardapio:
 
     def exibir_lista(self, lista_drinks, titulo="Todos os Drinks"):
         Utils.limpar_tela()
-        self.console.print(f"\n--- {titulo.upper()} ---", style="bold yellow")
+        self.console.print(Panel("[bold blue] TODOS OS DRINKS [/]", border_style="blue", expand=False))
+
         if not lista_drinks:
             print("Nenhum drink encontrado.")
         else:
@@ -134,7 +133,7 @@ class GerenciadorCardapio:
 
     def exibir_ranking_vendas(self):
         Utils.limpar_tela()
-        self.console.print("\n[bold yellow]--- RANKING: DRINKS MAIS VENDIDOS ---[/bold yellow]")
+        self.console.print(Panel("[bold blue] RANKING: DRINKS MAIS VENDIDOS [/]", border_style="blue", expand=False))
         
         if not self.historico_vendas:
             self.console.print("Nenhuma venda registrada ainda.")
@@ -160,7 +159,7 @@ class GerenciadorCardapio:
 
     def exibir_historico_vendas(self):
         Utils.limpar_tela()
-        self.console.print("\n[bold yellow]--- HISTÓRICO DE VENDAS ---[/bold yellow]")
+        self.console.print(Panel("[bold blue] HISTÓRICO DE VENDAS [/]", border_style="blue", expand=False))
         
         if not self.historico_vendas:
             self.console.print("Nenhuma venda registrada ainda.")
@@ -190,14 +189,25 @@ class GerenciadorCardapio:
 
     def adicionar_drink(self, usuario_logado):
         nome = input("Nome do drink: ").strip()
+        if not nome:
+            self.console.print("[bold red]⚠️ Erro: O nome não pode ficar vazio.[/bold red]")
+            Utils.pausar()
+            return
+
+        if any (Utils.limpar_texto(d.nome) == Utils.limpar_texto(nome) for d in self.drinks):
+            self.console.print(f"[bold red]⚠️ Erro: O drink '{nome}' já está cadastrado![/bold red]")
+            Utils.pausar()
+            return
+
+
         ing_texto = input("Ingredientes (separados por vírgula): ").strip()
-        if nome and ing_texto:
+        ingredientes = [i.strip() for i in ing_texto.split(",") if i.strip()]
+        if ingredientes:
             self.drinks.append(Drink(nome, [i.strip() for i in ing_texto.split(",")]))
-            
             self.estoque.registrar_auditoria(usuario_logado.nome, "Adicionou Drink", nome)
-            print(f"✅ Drink '{nome}' adicionado!")
+            self.console.print(f"✅ Drink '{nome}' adicionado!")
         else:
-            print("⚠️ Erro: Dados inválidos.")
+            self.console.print("[bold red]⚠️ Erro: Informe ao menos um ingrediente.[/bold red]")
         Utils.pausar()
 
     def editar_drink(self, usuario_logado):

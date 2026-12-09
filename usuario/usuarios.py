@@ -164,7 +164,7 @@ class TelaUsuario:
                 Utils.pausar()
                 
             elif opcao == "2":
-                if usuario_logado.verificar_senha(self.console.input("Senha atual: ", password=True).strip()):
+                if usuario_logado.verificar_senha(self.console.input("Senha atual: ").strip()):
 
                     nova_senha = self.console.input("Nova senha (mín 8, maiúscula, minúscula, número): ").strip()
                     if usuario_logado.atualizar_senha(nova_senha):

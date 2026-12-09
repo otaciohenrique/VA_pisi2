@@ -26,8 +26,8 @@ class MenuUsuario:
             tabela.add_row("1.", "Cardápio")
             tabela.add_row("2.", "Buscar Drink ou Ingrediente")
             tabela.add_row("3.", "Gerenciar Drinks")
-            tabela.add_row("4.", "Gerenciar Estoque & Compras")
-            tabela.add_row("5.", "Usuário (Histórico, Auditoria, Conta)") 
+            tabela.add_row("4.", "Gerenciar Estoque")
+            tabela.add_row("5.", "Usuário") 
             tabela.add_row("6.", "Sair")
             self.console.print(tabela)
             
@@ -38,7 +38,7 @@ class MenuUsuario:
             elif opcao == "2":
                 termo = self.console.input("\n[blue]Digite o termo para buscar:[/blue] ")
                 self.cardapio.buscar_drink(termo)
-                self.console.input("\n[yellow]Pressione ENTER...[/yellow]")
+                Utils.pausar()
             elif opcao == "3":
                 self.cardapio.gerenciar(usuario_logado)
             elif opcao == "4":

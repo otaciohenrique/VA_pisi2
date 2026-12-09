@@ -1,6 +1,7 @@
 from rich import box
 from rich.console import Console
 from rich.table import Table
+from rich.panel import Panel
 from datetime import datetime
 from sistema.utils import Utils
 
@@ -54,7 +55,7 @@ class GerenciadorEstoque:
 
     def exibir_auditoria(self):
         Utils.limpar_tela()
-        self.console.print("\n[bold yellow]--- HISTÓRICO DE AUDITORIA DO SISTEMA ---[/bold yellow]")
+        self.console.print(Panel("[bold blue] HISTÓRICO DE AUDITORIA DO SISTEMA [/]", border_style="blue", expand=False))
         if not self.historico_auditoria:
             self.console.print("Nenhuma alteração registrada ainda.")
         else:
@@ -64,7 +65,7 @@ class GerenciadorEstoque:
 
     def gerar_lista_compras(self, drinks):
         Utils.limpar_tela()
-        self.console.print("\n[bold yellow]--- LISTA DE COMPRAS INTELIGENTE ---[/bold yellow]")
+        self.console.print(Panel("[bold blue] LISTA DE COMPRAS [/]", border_style="blue", expand=False))
         
         nomes_indisponiveis = [Utils.limpar_texto(i.nome) for i in self.ingredientes if not i.disponivel]
         if not nomes_indisponiveis:
@@ -138,6 +139,12 @@ class GerenciadorEstoque:
         if not nome:
             self.console.print("[bold red]O nome não pode ficar vazio![/bold red]\n")
             return
+
+        if any(Utils.limpar_texto(i.nome) == Utils.limpar_texto(nome) for i in self.ingredientes): 
+            self.console.print(f"[bold red]⚠️ Erro: O ingrediente '{nome}' já está cadastrado no estoque![/bold red]")
+            Utils.pausar("Pressione ENTER para voltar...")
+            return
+        
         resposta = self.console.input("O ingrediente está disponível? (S/N): ").strip().upper()
         status = resposta == "S"
         self.ingredientes.append(Ingrediente(nome.capitalize(), status))
@@ -157,6 +164,10 @@ class GerenciadorEstoque:
                 if escolha == "1":
                     novo_nome = self.console.input(f"Digite o futuro nome (Atual: '{item.nome}'): ").strip()
                     if novo_nome: 
+                        if any(Utils.limpar_texto(i.nome) == Utils.limpar_texto(novo_nome) and i != item for i in self.ingredientes):
+                            self.console.print(f"\n[bold red]⚠️ Erro: Já existe um ingrediente chamado '{novo_nome}'![/bold red]")
+                            Utils.pausar("Pressione ENTER para voltar...")
+                            return
                         item.nome = novo_nome.capitalize()
                         self.registrar_auditoria(usuario_logado.nome, "Editou Ingrediente para", item.nome)
                 elif escolha == "2":
@@ -183,7 +194,7 @@ class GerenciadorEstoque:
                     self.registrar_auditoria(usuario_logado.nome, "Excluiu Ingrediente", item.nome)
                     self.console.print(f"\n[bold green]🗑️ Ingrediente '{item.nome}' excluído com sucesso![/bold green]\n")
                 else:
-                 self.console.print("\n[yellow]Exclusão cancelada.[/yellow]")
+                    self.console.print("\n[yellow]Exclusão cancelada.[/yellow]")
 
                 Utils.pausar("Pressione ENTER para voltar...")
                 return
