@@ -1,16 +1,19 @@
+from rich import box
 from rich.console import Console
 from rich.table import Table
-from rich import box
-import os
 from datetime import datetime
 from sistema.utils import Utils
 
+
 class Ingrediente:
+
     def __init__(self, nome, disponivel):
         self.nome = nome
         self.disponivel = disponivel
 
+
 class GerenciadorEstoque:
+
     def __init__(self):
         self.console = Console()
         self.historico_auditoria = [] 
@@ -50,23 +53,23 @@ class GerenciadorEstoque:
         self.historico_auditoria.append(log)
 
     def exibir_auditoria(self):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        Utils.limpar_tela()
         self.console.print("\n[bold yellow]--- HISTÓRICO DE AUDITORIA DO SISTEMA ---[/bold yellow]")
         if not self.historico_auditoria:
             self.console.print("Nenhuma alteração registrada ainda.")
         else:
             for log in self.historico_auditoria:
                 self.console.print(f"[cyan]{log[0]}[/cyan] - Usuário [bold]{log[1]}[/bold] {log[2]}: [white]{log[3]}[/white]")
-        self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
+        Utils.pausar("Pressione ENTER para voltar...")
 
     def gerar_lista_compras(self, drinks):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        Utils.limpar_tela()
         self.console.print("\n[bold yellow]--- LISTA DE COMPRAS INTELIGENTE ---[/bold yellow]")
         
         nomes_indisponiveis = [Utils.limpar_texto(i.nome) for i in self.ingredientes if not i.disponivel]
         if not nomes_indisponiveis:
             self.console.print("[bold green]Estoque 100% completo! Nada para comprar.[/bold green]")
-            self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
+            Utils.pausar("Pressione ENTER para voltar...")
             return
 
         frequencia_falta = {ing: 0 for ing in nomes_indisponiveis}
@@ -94,13 +97,13 @@ class GerenciadorEstoque:
                 tabela.add_row(ing.capitalize(), str(qtd))
 
         self.console.print(tabela)
-        self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
+        Utils.pausar("Pressione ENTER para voltar...")
 
     def obter_nomes_disponiveis(self):
         return [Utils.limpar_texto(i.nome) for i in self.ingredientes if i.disponivel]
 
     def mostrar_estoque(self):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        Utils.limpar_tela()
         disponiveis = sorted([i for i in self.ingredientes if i.disponivel], key=lambda x: x.nome)
         indisponiveis = sorted([i for i in self.ingredientes if not i.disponivel], key=lambda x: x.nome)
 
@@ -140,7 +143,7 @@ class GerenciadorEstoque:
         self.ingredientes.append(Ingrediente(nome.capitalize(), status))
         self.registrar_auditoria(usuario_logado.nome, "Adicionou Ingrediente", nome.capitalize())
         self.console.print(f"\n[bold green]✅ '{nome.capitalize()}' adicionado com sucesso![/bold green]\n")
-        self.console.input("Digite qualquer tecla para voltar...")
+        Utils.pausar("Pressione ENTER para voltar...")
 
     def editar_ingrediente(self, usuario_logado):
         nome = self.console.input("[yellow]Digite o nome do Ingrediente que deseja editar ou 'cancelar' para voltar:[/yellow] ").strip()
@@ -164,7 +167,7 @@ class GerenciadorEstoque:
                         self.registrar_auditoria(usuario_logado.nome, f"Alterou status para {txt_status}", item.nome)
                 return
         self.console.print("[bold red]Ingrediente não encontrado![/bold red]\n")
-        self.console.input("Digite qualquer tecla para voltar...")
+        Utils.pausar("Pressione ENTER para voltar...")
 
     def deletar_ingrediente(self, usuario_logado):
         nome = self.console.input("[yellow]Digite o nome EXATO do Ingrediente que deseja excluir ou 'cancelar' para voltar:[/yellow] ").strip()
@@ -172,11 +175,18 @@ class GerenciadorEstoque:
         
         for item in self.ingredientes:
             if Utils.limpar_texto(item.nome) == Utils.limpar_texto(nome):
-                self.ingredientes.remove(item)
-                self.registrar_auditoria(usuario_logado.nome, "Excluiu Ingrediente", item.nome)
-                self.console.print(f"\n[bold green]🗑️ Ingrediente '{item.nome}' excluído com sucesso![/bold green]\n")
-                self.console.input("Digite qualquer tecla para voltar...")
+
+                confirmar = self.console.input(f"Tem certeza que deseja excluir o ingrediente'{item.nome}'? (S/N): ").strip().upper()
+
+                if confirmar == "S":
+                    self.ingredientes.remove(item)
+                    self.registrar_auditoria(usuario_logado.nome, "Excluiu Ingrediente", item.nome)
+                    self.console.print(f"\n[bold green]🗑️ Ingrediente '{item.nome}' excluído com sucesso![/bold green]\n")
+                else:
+                 self.console.print("\n[yellow]Exclusão cancelada.[/yellow]")
+
+                Utils.pausar("Pressione ENTER para voltar...")
                 return
                 
         self.console.print("[bold red]⚠️ Ingrediente não encontrado![/bold red]\n")
-        self.console.input("Digite qualquer tecla para voltar...")
+        Utils.pausar("Pressione ENTER para voltar...")

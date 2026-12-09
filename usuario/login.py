@@ -1,14 +1,15 @@
 from rich.console import Console
 from rich.panel import Panel
-import os
+from sistema.utils import Utils
 
 class TelaLogin:
+
     def __init__(self, repositorio_usuarios):
         self.console = Console()
         self.repositorio = repositorio_usuarios
 
     def exibir(self):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        Utils.limpar_tela()
         self.console.print(Panel("[bold blue] LOGIN [/]", border_style="blue", expand=False))
         
         nome = self.console.input("[bold blue] Usuário: [/]").strip()
@@ -21,5 +22,5 @@ class TelaLogin:
         else:
             self.console.print("⚠️ Nome de Usuário não encontrado ⚠️")
         
-        self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
+        Utils.pausar("Pressione ENTER para voltar...")
         return None

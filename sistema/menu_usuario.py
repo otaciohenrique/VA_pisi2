@@ -1,11 +1,13 @@
-from rich.console import Console
+from rich import box
 from rich.table import Table
 from rich.panel import Panel 
-from rich import box
+from rich.console import Console
+from sistema.utils import Utils
 from usuario.usuarios import TelaUsuario 
-import os
+
 
 class MenuUsuario:
+    
     def __init__(self, cardapio, estoque, repositorio_usuarios):
         self.console = Console()
         self.cardapio = cardapio
@@ -14,7 +16,7 @@ class MenuUsuario:
 
     def exibir(self, usuario_logado):
         while True:
-            os.system('cls' if os.name == 'nt' else 'clear')
+            Utils.limpar_tela()
             boas_vindas = f"[bold blue] MENU - Olá, {usuario_logado.nome} ({usuario_logado.obter_cargo()}) [/]"
             self.console.print(Panel(boas_vindas, border_style="blue", expand=False))
 
@@ -49,7 +51,7 @@ class MenuUsuario:
 
     def _menu_gerenciar_estoque(self, usuario_logado):
         while True:
-            os.system('cls' if os.name == 'nt' else 'clear')
+            Utils.limpar_tela()
             self.console.print(Panel("[bold blue] GERENCIAR ESTOQUE [/]", border_style="blue", expand=False))
             
             tabela = Table(show_header=False, box=box.ROUNDED)

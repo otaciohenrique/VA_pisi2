@@ -1,16 +1,18 @@
 from datetime import datetime
 from rich.console import Console
 from rich.panel import Panel
+from sistema.utils import Utils
 from usuario.usuarios import Bartender, Gerente
-import os
+
 
 class TelaCadastro:
+
     def __init__(self, repositorio_usuarios):
         self.console = Console()
         self.repositorio = repositorio_usuarios
 
     def exibir(self):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        Utils.limpar_tela()
         self.console.print(Panel("[bold blue] CADASTRO [/]", border_style="blue", expand=False))
         data_nasc = self._solicitar_data()
         
@@ -28,7 +30,7 @@ class TelaCadastro:
                 self.repositorio.adicionar(novo_usuario)
                 print(f"\n✅ Cadastro de {novo_usuario.obter_cargo()} realizado com sucesso!")
                 
-        self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
+        Utils.pausar("Pressione ENTER para voltar...")
 
     def _solicitar_data(self):
         self.console.print(Panel("[white] Digite sua data de nascimento: [/]", border_style="white", expand=False))
@@ -53,7 +55,7 @@ class TelaCadastro:
     def _solicitar_senha(self):
         while True:
             senha = input("Senha (mín 8, maiúscula, minúscula, número): ").strip()
-            if len(senha) >= 8 and any(c.isupper() for c in senha) and any(c.islower() for c in senha) and any(c.isdigit() for c in senha):
+            if Utils.validar_senha(senha):
                 return senha
             print("⚠️ Erro: A Senha não atingiu os requisitos mínimos de segurança.")
 

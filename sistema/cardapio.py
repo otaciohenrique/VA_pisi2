@@ -1,17 +1,21 @@
-from sistema.utils import Utils
-from rich.console import Console
-from rich.table import Table
 from rich import box
+from rich.table import Table
 from rich.panel import Panel
+from rich.console import Console
 from datetime import datetime
-import os
+from sistema.utils import Utils
+
+console=Console()
 
 class Drink:
+
     def __init__(self, nome, ingredientes):
         self.nome = nome
         self.ingredientes = ingredientes 
 
+
 class GerenciadorCardapio:
+
     def __init__(self, gerenciador_estoque):
         self.console = Console()
         self.estoque = gerenciador_estoque
@@ -29,7 +33,7 @@ class GerenciadorCardapio:
         ]
 
     def exibir_lista(self, lista_drinks, titulo="Todos os Drinks"):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        Utils.limpar_tela()
         self.console.print(f"\n--- {titulo.upper()} ---", style="bold yellow")
         if not lista_drinks:
             print("Nenhum drink encontrado.")
@@ -45,7 +49,7 @@ class GerenciadorCardapio:
 
     def mostrar_cardapio(self, usuario_logado):
         while True:
-            os.system('cls' if os.name == 'nt' else 'clear')
+            Utils.limpar_tela()
             estoque_disponivel = self.estoque.obter_nomes_disponiveis()
             self.console.print(Panel("[bold blue] CARDÁPIO [/]", border_style="blue", expand=False))
             
@@ -70,7 +74,7 @@ class GerenciadorCardapio:
             if opcao == "1":
                 if not drinks_disponiveis:
                     self.console.print("\n[bold red]Não há drinks disponíveis para venda.[/bold red]")
-                    self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+                    Utils.pausar()
                     continue
                     
                 nome = self.console.input("\nDigite o nome EXATO do drink para vender (ou 'cancelar'): ").strip()
@@ -83,7 +87,7 @@ class GerenciadorCardapio:
                     self._efetuar_venda(drink_escolhido, usuario_logado)
                 else:
                     self.console.print("\n[bold red]⚠️ Drink não encontrado ou indisponível no cardápio atual.[/bold red]")
-                    self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+                    Utils.pausar()
                     
             elif opcao == "2":
                 self.exibir_ranking_vendas()
@@ -92,7 +96,7 @@ class GerenciadorCardapio:
                 break
             else:
                 self.console.print("\n[bold red]⚠️ Opção inválida.[/bold red]")
-                self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+                Utils.pausar()
 
     def _efetuar_venda(self, drink, usuario_logado):
         data_hora = datetime.now().strftime("%d/%m/%Y %H:%M")
@@ -103,21 +107,33 @@ class GerenciadorCardapio:
             acabou = self.console.input("\nAlgum ingrediente esgotou com esse pedido? (S/N): ").strip().upper()
             if acabou == 'S':
                 self.console.print(f"\nIngredientes do drink: {', '.join(drink.ingredientes)}")
-                qual = self.console.input("Digite o nome EXATO do ingrediente que esgotou: ").strip()
-                
-                for item in self.estoque.ingredientes:
-                    if Utils.limpar_texto(item.nome) == Utils.limpar_texto(qual):
-                        item.disponivel = False
-                        self.estoque.registrar_auditoria(usuario_logado.nome, "Esgotou pós-venda", item.nome)
-                        self.console.print(f"[bold red]❌ {item.nome} marcado como INDISPONÍVEL.[/bold red]")
+                while True:
+                    qual = self.console.input("Digite o nome EXATO do ingrediente que esgotou(ou 'cancelar'): ").strip()
+
+                    if qual.lower() == "cancelar":
                         break
-                break
+                
+                    for item in self.estoque.ingredientes:
+                        if Utils.limpar_texto(item.nome) == Utils.limpar_texto(qual):
+                            item.disponivel = False
+                            self.estoque.registrar_auditoria(usuario_logado.nome, "Esgotou pós-venda", item.nome)
+                            self.console.print(f"[bold red]❌ {item.nome} marcado como INDISPONÍVEL.[/bold red]")
+                            break
+
+                    else:
+                        self.console.print("[bold red]⚠️ Ingrediente não encontrado no estoque! Tente novamente.[/bold red]")
+                        continue
+                    break
+                
             elif acabou == 'N':
                 break
-        self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+            else:  
+                self.console.print("[bold red]⚠️ Opção inválida! Digite S ou N.[/bold red]")
+
+        Utils.pausar()
 
     def exibir_ranking_vendas(self):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        Utils.limpar_tela()
         self.console.print("\n[bold yellow]--- RANKING: DRINKS MAIS VENDIDOS ---[/bold yellow]")
         
         if not self.historico_vendas:
@@ -140,10 +156,10 @@ class GerenciadorCardapio:
                 
             self.console.print(tabela)
             
-        self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
+        Utils.pausar("Pressione ENTER para voltar...")
 
     def exibir_historico_vendas(self):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        Utils.limpar_tela()
         self.console.print("\n[bold yellow]--- HISTÓRICO DE VENDAS ---[/bold yellow]")
         
         if not self.historico_vendas:
@@ -159,7 +175,7 @@ class GerenciadorCardapio:
                 
             self.console.print(tabela)
             
-        self.console.input("\n[gray]Pressione ENTER para voltar...[/gray]")
+        Utils.pausar("Pressione ENTER para voltar...")
 
     def gerenciar(self, usuario_logado):
         while True:
@@ -182,6 +198,7 @@ class GerenciadorCardapio:
             print(f"✅ Drink '{nome}' adicionado!")
         else:
             print("⚠️ Erro: Dados inválidos.")
+        Utils.pausar()
 
     def editar_drink(self, usuario_logado):
         self.exibir_lista(self.drinks, "Drinks Disponíveis")
@@ -198,15 +215,22 @@ class GerenciadorCardapio:
             print(f"✅ Drink '{drink.nome}' atualizado!")
         else:
             print("⚠️ Erro: Não encontrado.")
+        Utils.pausar()
 
     def deletar_drink(self, usuario_logado):
         self.exibir_lista(self.drinks, "Drinks Disponíveis")
         nome = input("\nNome EXATO do drink a deletar: ").strip()
         drink = next((d for d in self.drinks if Utils.limpar_texto(d.nome) == Utils.limpar_texto(nome)), None)
         if drink:
-            self.drinks.remove(drink)
-            
-            self.estoque.registrar_auditoria(usuario_logado.nome, "Excluiu Drink", drink.nome)
-            print(f"🗑 Drink '{drink.nome}' deletado!")
+            confirmar = (self.console.input(f"Tem certeza que deseja excluir o drink '{drink.nome}'? (S/N):").strip().upper())
+            if confirmar == "S":
+                self.drinks.remove(drink)
+                self.estoque.registrar_auditoria(usuario_logado.nome, "Excluiu Drink", drink.nome)
+                self.console.print(f"🗑 Drink '{drink.nome}' deletado!")
+
+            else:
+                self.console.print("\n[yellow]Exclusão cancelada.[/yellow]")          
+
         else:
-            print("⚠️ Erro: Não encontrado.")
+            self.console.print("\n[bold red]⚠️ Erro: Não encontrado.[/bold red]")
+        Utils.pausar()

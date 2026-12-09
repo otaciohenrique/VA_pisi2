@@ -1,19 +1,24 @@
-from rich.console import Console
-from rich.table import Table
 from rich import box
+from rich.table import Table
 from rich.panel import Panel
-import os
+from rich.console import Console
+from sistema.utils import Utils
+
 
 class Usuario:
+
     def __init__(self, nome, senha, data_nasc):
         self.__nome = nome
         self.__senha = senha
         self.__data_nasc = data_nasc
 
+
     @property
     def nome(self): return self.__nome
 
+
     def verificar_senha(self, senha): return self.__senha == senha
+
 
     def atualizar_nome(self, novo):
         if novo.strip(): 
@@ -21,29 +26,37 @@ class Usuario:
             return True
         return False
 
+
     def atualizar_senha(self, nova):
-        if nova.strip(): 
-            self.__senha = nova.strip()
+        nova = nova.strip()
+        if Utils.validar_senha(nova):
+            self.__senha = nova
             return True
         return False
 
+
     def tem_permissao_auditoria(self):
         return False
-        
+
+
     def obter_cargo(self):
         return "Usuário"
 
+
 class Bartender(Usuario):
+
     def __init__(self, nome, senha, data_nasc):
         super().__init__(nome, senha, data_nasc)
-        
+ 
     def tem_permissao_auditoria(self):
         return False
         
     def obter_cargo(self):
         return "Bartender"
 
+
 class Gerente(Usuario):
+
     def __init__(self, nome, senha, data_nasc):
         super().__init__(nome, senha, data_nasc)
         
@@ -53,7 +66,9 @@ class Gerente(Usuario):
     def obter_cargo(self):
         return "Gerente"
 
+
 class RepositorioUsuarios:
+
     def __init__(self):
         self.usuarios = [
             Gerente("admin", "123", "19/05/2000"),
@@ -64,13 +79,18 @@ class RepositorioUsuarios:
         self.usuarios.append(usuario)
 
     def buscar_por_nome(self, nome):
-        return next((u for u in self.usuarios if u.nome == nome), None)
+        nome_busca = nome.strip().lower()
+        return next(
+          (u for u in self.usuarios if u.nome.lower() == nome_busca), None
+      )
 
     def remover(self, usuario):
         if usuario in self.usuarios:
             self.usuarios.remove(usuario)
 
+
 class TelaUsuario:
+
     def __init__(self, repositorio, estoque, cardapio):
         self.console = Console()
         self.repositorio = repositorio
@@ -79,7 +99,7 @@ class TelaUsuario:
 
     def exibir(self, usuario_logado):
         while True:
-            os.system('cls' if os.name == 'nt' else 'clear')
+            Utils.limpar_tela()
             self.console.print(Panel(f"[bold blue] ÁREA DO USUÁRIO - {usuario_logado.obter_cargo()} [/]", border_style="blue", expand=False))
             
             tabela = Table(show_header=False, box=box.ROUNDED)
@@ -101,7 +121,7 @@ class TelaUsuario:
                     self.estoque.exibir_auditoria()
                 else:
                     self.console.print("\n[bold red]⚠️ Visualização não permitida! Acesso restrito a Gerentes.[/bold red]")
-                    self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+                    Utils.pausar()
                     
             elif opcao == "3":
                 if self._menu_configuracoes_conta(usuario_logado) == "DELETADO":
@@ -111,11 +131,11 @@ class TelaUsuario:
                 break
             else:
                 self.console.print("\n[bold red]⚠️ Opção inválida![/bold red]")
-                self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+                Utils.pausar()
 
     def _menu_configuracoes_conta(self, usuario_logado):
         while True:
-            os.system('cls' if os.name == 'nt' else 'clear')
+            Utils.limpar_tela()
             self.console.print(Panel("[bold blue] CONFIGURAÇÕES DE CONTA [/]", border_style="blue", expand=False))
             
             tabela = Table(show_header=False, box=box.ROUNDED)
@@ -131,17 +151,30 @@ class TelaUsuario:
             
             if opcao == "1":
                 novo_nome = self.console.input(f"Nome atual: [bold]{usuario_logado.nome}[/bold]\nDigite o novo nome: ").strip()
-                if usuario_logado.atualizar_nome(novo_nome):
+                usuario_existente = self.repositorio.buscar_por_nome(novo_nome)
+
+                if not novo_nome:
+                    self.console.print("\n[bold red]⚠️ Erro: O nome não pode ficar em branco.[/bold red]")
+
+                elif (usuario_existente and usuario_existente != usuario_logado):
+                    self.console.print("\n[bold red]⚠️ Erro: Este nome de usuário já está em uso.[/bold red]")
+
+                elif usuario_logado.atualizar_nome(novo_nome):
                     self.console.print(f"\n[bold green]✅ Nome atualizado para '{novo_nome}'![/bold green]")
-                self.console.input("\n[gray]Pressione ENTER...[/gray]")
+                Utils.pausar()
                 
             elif opcao == "2":
-                if usuario_logado.verificar_senha(self.console.input("Senha atual: ").strip()):
-                    if usuario_logado.atualizar_senha(self.console.input("Nova senha: ").strip()):
+                if usuario_logado.verificar_senha(self.console.input("Senha atual: ", password=True).strip()):
+
+                    nova_senha = self.console.input("Nova senha (mín 8, maiúscula, minúscula, número): ").strip()
+                    if usuario_logado.atualizar_senha(nova_senha):
                         self.console.print("\n[bold green]✅ Senha atualizada![/bold green]")
-                else: 
-                    self.console.print("\n[bold red]⚠️ Senha incorreta![/bold red]")
-                self.console.input("\n[gray]Pressione ENTER...[/gray]")
+                    else: 
+                        self.console.print("\n[bold red]⚠️ Erro: A senha não atingiu os requisitos mínimos de segurança.[/bold red]")  
+                
+                else:
+                    self.console.print("\n[bold red]⚠️ Senha incorreta![/bold red]")    
+                Utils.pausar()
                 
             elif opcao == "3":
                 if usuario_logado.verificar_senha(self.console.input("Senha para confirmar: ").strip()):
@@ -149,10 +182,10 @@ class TelaUsuario:
                         self.repositorio.remover(usuario_logado)
                         self.console.print("\n[bold green]🗑️ Conta excluída![/bold green]")
                         return "DELETADO"
-                self.console.input("\n[gray]Pressione ENTER...[/gray]")
+                Utils.pausar()
                 
             elif opcao == "4": 
                 break
             else:
                 self.console.print("\n[bold red]⚠️ Opção inválida![/bold red]")
-                self.console.input("\n[gray]Pressione ENTER para continuar...[/gray]")
+                Utils.pausar()

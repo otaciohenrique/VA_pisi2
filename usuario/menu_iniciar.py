@@ -1,13 +1,15 @@
+from rich import box
+from rich.panel import Panel
+from rich.table import Table
+from rich.console import Console
 from usuario.login import TelaLogin
 from usuario.cadastro import TelaCadastro
 from sistema.menu_usuario import MenuUsuario
-from rich.console import Console
-from rich.table import Table
-from rich import box
-from rich.panel import Panel
-import os
+from sistema.utils import Utils
+
 
 class MenuIniciar:
+    
     def __init__(self, cardapio, estoque, repositorio_usuarios):
         self.console = Console()
         self.cardapio = cardapio
@@ -19,7 +21,7 @@ class MenuIniciar:
 
     def exibir(self):
         while True:
-            os.system('cls' if os.name == 'nt' else 'clear')
+            Utils.limpar_tela()
             self.console.print(Panel("[bold blue] CATÁLOGO DE COQUETÉIS [/]", border_style="blue", expand=False))
             
             tabela = Table(show_header=False, box=box.ROUNDED)
