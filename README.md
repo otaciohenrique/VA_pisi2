@@ -1,5 +1,8 @@
 # VA_PISI - Sistema de Gestão de Coquetéis
 
+## 👤 Identificação
+- **Nome:** Otacio Henrique 
+
 ## O Projeto consiste em um sistema interativo via CLI (Command Line Interface) voltado para a gestão técnica e operacional de Drinks e Coquetéis. Ele foi desenhado para facilitar o controle de receitas, ingredientes e autenticação de usuários, cruzando dados de estoque em tempo real.
 
 # 🚀 Funcionalidade de Inovação: Estoque Inteligente (Cardápio Dinâmico)
@@ -66,3 +69,11 @@ Resultado: O usuário só visualiza no painel do cardápio os drinks que realmen
 - **Auditoria:** Implementação de governança de dados operacionais deixando qualquer alteração em drinks e ingredientes registradas e imutáveis.**(Tuplas e Escopo de Variáveis)**
 - **Histórico de Vendas:** Registra drink, data, hora da venda e usuário que fez aquela venda.**(Lista e Escopo de Variáveis)**
 - **Ranking:** Faz um ranking do drinks mais vendidos.**(Dicionários, Estruturas de Repetição e Funções)**
+
+## ✨ Melhorias Implementadas na Entrega Final (ENHs)
+- **Centralização de Utilitários ("Utils"):** Criação dos métodos estáticos "limpar_tela()", "pausar()" e "validar_senha()" em "sistema/utils.py", removendo código duplicado entre os módulos e padronizando a experiência de navegação.
+- **Validações Reforçadas de Conta:** Busca de usuários insensível a maiúsculas/minúsculas, bloqueio de nomes em branco ou duplicados na edição de perfil e aplicação da regra de senha forte também na alteração de senha.
+- **Prevenção de Duplicidade:** Validação que impede o cadastro ou renomeação de drinks e ingredientes com nomes já existentes.
+- **Confirmação de Segurança na Exclusão:** Adição de etapa de confirmação "(S/N)" antes de excluir drinks e ingredientes, seguindo o mesmo padrão de segurança da exclusão de conta.
+- **Correção do Fluxo Pós-Venda:** Tratamento de erro ao digitar ingredientes inexistentes, adição de opção para cancelar e suporte para marcar múltiplos ingredientes esgotados no mesmo pedido.
+- **Correção de Feedback Visual:** Adição de pausas padronizadas após operações de cadastro, edição, exclusão e mensagens de erro, evitando que avisos desapareçam antes da leitura.
