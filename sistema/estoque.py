@@ -138,6 +138,7 @@ class GerenciadorEstoque:
         nome = self.console.input("Digite o nome do novo ingrediente: ").strip()
         if not nome:
             self.console.print("[bold red]O nome não pode ficar vazio![/bold red]\n")
+            Utils.pausar("Pressione ENTER para voltar...")
             return
 
         if any(Utils.limpar_texto(i.nome) == Utils.limpar_texto(nome) for i in self.ingredientes): 
