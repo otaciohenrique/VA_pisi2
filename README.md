@@ -1,5 +1,8 @@
 # VA_PISI - Sistema de Gestão de Coquetéis
 
+## 👤 Identificação
+- **Nome:** Otacio Henrique 
+
 ## O Projeto consiste em um sistema interativo via CLI (Command Line Interface) voltado para a gestão técnica e operacional de Drinks e Coquetéis. Ele foi desenhado para facilitar o controle de receitas, ingredientes e autenticação de usuários, cruzando dados de estoque em tempo real.
 
 # 🚀 Funcionalidade de Inovação: Estoque Inteligente (Cardápio Dinâmico)
